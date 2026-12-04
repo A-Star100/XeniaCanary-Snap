@@ -27,8 +27,7 @@ apps:
       - screen-inhibit-control
     environment:
       HOME: $SNAP_USER_COMMON
-      LD_LIBRARY_PATH: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR:$SNAP/lib:$SNAP/lib64:$LD_LIBRARY_PATH
-
+      LD_LIBRARY_PATH: LD_LIBRARY_PATH: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET:$SNAP/usr/lib/$CRAFT_ARCH_TRIPLET/pulseaudio:$SNAP/lib/$CRAFT_ARCH_TRIPLET:$LD_LIBRARY_PATH
 parts:
   xenia-bin:
     plugin: nil
