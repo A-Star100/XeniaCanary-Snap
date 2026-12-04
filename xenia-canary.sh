@@ -1,2 +1,2 @@
 #!/usr/bin/env bash
-$SNAP/bin/xenia_canary "$@" || $SNAP/AppRun "$@"
+exec "$SNAP/bin/xenia_canary" "$@"
