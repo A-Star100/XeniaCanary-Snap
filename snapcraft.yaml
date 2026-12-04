@@ -60,27 +60,37 @@ parts:
       - libxss1
       - libatk-bridge2.0-0
     override-build: |
-      chmod +x $CRAFT_PART_SRC/xenia_canary_linux.AppImage
-      $CRAFT_PART_SRC/xenia_canary_linux.AppImage --appimage-extract
+      chmod +x "$CRAFT_PART_SRC/xenia_canary_linux.AppImage"
+      "$CRAFT_PART_SRC/xenia_canary_linux.AppImage" --appimage-extract
       
-      mkdir -p $CRAFT_PART_INSTALL/bin
-      mkdir -p $CRAFT_PART_INSTALL/lib
-      mkdir -p $CRAFT_PART_INSTALL/share/applications/
-      mkdir -p $CRAFT_PART_INSTALL/share/icons/
+      mkdir -p "$CRAFT_PART_INSTALL/bin" \
+               "$CRAFT_PART_INSTALL/usr/bin" \
+               "$CRAFT_PART_INSTALL/lib" \
+               "$CRAFT_PART_INSTALL/usr/lib" \
+               "$CRAFT_PART_INSTALL/share/applications" \
+               "$CRAFT_PART_INSTALL/usr/share/applications" \
+               "$CRAFT_PART_INSTALL/share/icons" \
+               "$CRAFT_PART_INSTALL/usr/share/icons"
+      
+      # keep symlinks
+      cp -a squashfs-root/AppRun "$CRAFT_PART_INSTALL/"
+      cp -a squashfs-root/usr/bin/* "$CRAFT_PART_INSTALL/bin/"
+      cp -a squashfs-root/usr/bin/* "$CRAFT_PART_INSTALL/usr/bin/"
+      
+      # copy all libraries...
+      find squashfs-root/usr/lib -maxdepth 2 \( -type f -o -type l \) -name "*.so*" -exec cp -a {} "$CRAFT_PART_INSTALL/lib/" \;
+      find squashfs-root/usr/lib -maxdepth 2 \( -type f -o -type l \) -name "*.so*" -exec cp -a {} "$CRAFT_PART_INSTALL/usr/lib/" \;
+      
+      cp -a squashfs-root/usr/share/* "$CRAFT_PART_INSTALL/share/"
+      cp -a squashfs-root/usr/share/* "$CRAFT_PART_INSTALL/usr/share/"
+      cp "$CRAFT_PROJECT_DIR/org.xenia.Xenia-canary.desktop" "$CRAFT_PART_INSTALL/share/applications/"
+      cp "$CRAFT_PROJECT_DIR/org.xenia.Xenia-canary.desktop" "$CRAFT_PART_INSTALL/usr/share/applications/"
+      
+      cp "$CRAFT_PROJECT_DIR/xenia-canary.sh" "$CRAFT_PART_INSTALL/bin/"
+      chmod +x "$CRAFT_PART_INSTALL/bin/xenia-canary.sh"
+      cp "$CRAFT_PROJECT_DIR/xenia-canary.sh" "$CRAFT_PART_INSTALL/usr/bin/"
+      chmod +x "$CRAFT_PART_INSTALL/usr/bin/xenia-canary.sh"
 
-      cp squashfs-root/usr/bin/* $CRAFT_PART_INSTALL/bin/
-      cp squashfs-root/AppRun $CRAFT_PART_INSTALL/
-      cp squashfs-root/usr/bin/* $CRAFT_PART_INSTALL/usr/bin/
-      cp -r squashfs-root/usr/lib/* $CRAFT_PART_INSTALL/lib/
-      cp -r squashfs-root/usr/share/* $CRAFT_PART_INSTALL/share/
-      cp -r squashfs-root/usr/share/* $CRAFT_PART_INSTALL/usr/share/
-      cp $CRAFT_PROJECT_DIR/org.xenia.Xenia-canary.desktop $CRAFT_PART_INSTALL/share/applications/
-      cp $CRAFT_PROJECT_DIR/org.xenia.Xenia-canary.desktop $CRAFT_PART_INSTALL/usr/share/applications/
-
-      cp $CRAFT_PROJECT_DIR/xenia-canary.sh $CRAFT_PART_INSTALL/bin/
-      chmod +x $CRAFT_PART_INSTALL/bin/xenia-canary.sh
-      cp $CRAFT_PROJECT_DIR/xenia-canary.sh $CRAFT_PART_INSTALL/usr/bin/
-      chmod +x $CRAFT_PART_INSTALL/usr/bin/xenia-canary.sh
 
     prime:
       - bin/*
